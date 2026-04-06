@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRADEDROPPER // SECTOR-Z</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080600;
+    --panel: #130f00;
+    --border: #ffd70033;
+    --accent: #ffd700;
+    --accent2: #ff9d00;
+    --accent3: #ff003c;
+    --dim: #7a6a20;
+    --text: #fff8dc;
+    --card-bg: #0d0a00;
+    --card-border: #ffd70022;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 2px,
+      rgba(255,215,0,0.012) 2px, rgba(255,215,0,0.012) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,215,0,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,215,0,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ======== SECTOR Z GATE ======== */
+  #sector-z-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+  #sector-z-gate::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,215,0,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,215,0,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .zgate-box {
+    border: 1px solid rgba(255,215,0,0.4);
+    background: rgba(19,15,0,0.97);
+    padding: 52px 44px;
+    text-align: center;
+    max-width: 440px;
+    width: 92%;
+    box-shadow: 0 0 60px rgba(255,215,0,0.08);
+  }
+
+  .zgate-icon {
+    font-size: 2.8rem;
+    color: var(--accent);
+    text-shadow: 0 0 30px rgba(255,215,0,0.8);
+    margin-bottom: 22px;
+  }
+
+  .zgate-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: 6px;
+    color: var(--accent);
+    text-shadow: 0 0 20px rgba(255,215,0,0.6);
+    margin-bottom: 6px;
+  }
+
+  .zgate-sub {
+    font-size: 0.64rem;
+    color: var(--dim);
+    letter-spacing: 2px;
+    margin-bottom: 36px;
+  }
+
+  .zgate-input {
+    width: 100%;
+    background: var(--card-bg);
+    border: 1px solid rgba(255,215,0,0.4);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem;
+    padding: 13px 18px;
+    letter-spacing: 3px;
+    outline: none;
+    text-align: center;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+  .zgate-input::placeholder { color: var(--dim); text-transform: none; }
+  .zgate-input:focus { box-shadow: 0 0 20px rgba(255,215,0,0.25); border-color: var(--accent); }
+
+  .zgate-btn {
+    width: 100%;
+    background: rgba(255,215,0,0.1);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    padding: 14px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .zgate-btn:hover { background: rgba(255,215,0,0.2); box-shadow: 0 0 20px rgba(255,215,0,0.35); }
+
+  .zgate-err {
+    margin-top: 14px;
+    font-size: 0.68rem;
+    color: var(--accent3);
+    letter-spacing: 2px;
+    min-height: 18px;
+  }
+
+  .zgate-footer {
+    margin-top: 24px;
+    font-size: 0.58rem;
+    color: #3a2e00;
+    letter-spacing: 2px;
+  }
+
+  /* ======== MAIN LAYOUT ======== */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+    display: none;
+  }
+  .wrapper.visible { display: block; }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.2rem;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-shadow: 0 0 20px rgba(255,215,0,0.6);
+  }
+  .logo span { color: var(--accent2); }
+
+  .sector-badge {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 4px 12px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    background: rgba(255,215,0,0.07);
+    text-shadow: 0 0 10px rgba(255,215,0,0.5);
+  }
+
+  .topbar-right { margin-left: auto; display: flex; gap: 16px; align-items: center; }
+
+  .logout-btn {
+    background: transparent;
+    border: 1px solid var(--accent3);
+    color: var(--accent3);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .logout-btn:hover { background: rgba(255,0,60,0.15); box-shadow: 0 0 10px rgba(255,0,60,0.3); }
+
+  .sector-header {
+    padding: 36px 0 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sector-title-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+
+  .sector-letter {
+    font-family: 'Orbitron', monospace;
+    font-size: 4.5rem;
+    font-weight: 900;
+    color: var(--accent);
+    text-shadow: 0 0 40px rgba(255,215,0,0.7), 0 0 80px rgba(255,215,0,0.3);
+    line-height: 1;
+  }
+
+  .sector-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 6px;
+    color: var(--text);
+    padding-bottom: 6px;
+  }
+
+  .sector-meta {
+    font-size: 0.72rem;
+    color: var(--dim);
+    letter-spacing: 1px;
+    margin-top: 6px;
+  }
+  .sector-meta span { color: var(--accent); }
+
+  /* ======== SUB-SECTION TABS ======== */
+  .sub-nav {
+    display: flex;
+    gap: 0;
+    margin: 28px 0 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sub-tab {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    color: var(--dim);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    padding: 10px 26px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .sub-tab:hover { color: var(--accent); background: rgba(255,215,0,0.05); }
+  .sub-tab.active {
+    color: var(--accent);
+    background: rgba(255,215,0,0.1);
+    border-color: var(--accent);
+    text-shadow: 0 0 10px rgba(255,215,0,0.5);
+  }
+  .sub-tab .tab-code {
+    display: block;
+    font-size: 0.6rem;
+    color: var(--accent2);
+    letter-spacing: 1px;
+    margin-top: 3px;
+    opacity: 0.8;
+  }
+
+  /* ======== CHRONO BANNER ======== */
+  .chrono-banner {
+    display: none;
+    background: rgba(255,157,0,0.06);
+    border: 1px solid rgba(255,157,0,0.3);
+    padding: 12px 20px;
+    margin: 16px 0 0;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .chrono-banner.visible { display: flex; }
+
+  .chrono-label { font-size: 0.65rem; letter-spacing: 2px; color: #ff9d00; }
+
+  .chrono-code-display {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ff9d00;
+    text-shadow: 0 0 12px rgba(255,157,0,0.7);
+    letter-spacing: 4px;
+    animation: codePulse 2s ease-in-out infinite;
+  }
+  @keyframes codePulse {
+    0%,100% { opacity:1; text-shadow: 0 0 12px rgba(255,157,0,0.6); }
+    50%      { opacity:0.7; text-shadow: 0 0 24px rgba(255,157,0,1); }
+  }
+
+  .chrono-timer { margin-left: auto; font-size: 0.65rem; color: var(--dim); letter-spacing: 1px; }
+  .chrono-timer span { color: #ff9d00; font-size: 0.8rem; }
+
+  /* ======== PERMA BANNER ======== */
+  .perma-banner {
+    display: none;
+    background: rgba(57,255,20,0.05);
+    border: 1px solid rgba(57,255,20,0.25);
+    padding: 12px 20px;
+    margin: 16px 0 0;
+    align-items: center;
+    gap: 14px;
+  }
+  .perma-banner.visible { display: flex; }
+  .perma-label { font-size: 0.65rem; letter-spacing: 2px; color: #39ff14; }
+  .perma-code-display {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #39ff14;
+    text-shadow: 0 0 12px rgba(57,255,20,0.5);
+    letter-spacing: 4px;
+  }
+
+  /* ======== ACCESS GATE (sub-section) ======== */
+  .access-gate {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px;
+    text-align: center;
+  }
+  .access-gate.visible { display: flex; }
+
+  .gate-icon { font-size: 2.8rem; color: var(--accent); text-shadow: 0 0 30px rgba(255,215,0,0.7); margin-bottom: 20px; }
+  .gate-title { font-family: 'Orbitron', monospace; font-size: 1.1rem; letter-spacing: 4px; color: var(--text); margin-bottom: 8px; }
+  .gate-sub { font-size: 0.72rem; color: var(--dim); letter-spacing: 1px; margin-bottom: 28px; }
+
+  .gate-input-row { display: flex; gap: 10px; align-items: center; }
+
+  .gate-input {
+    background: var(--card-bg);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem;
+    padding: 10px 18px;
+    letter-spacing: 3px;
+    outline: none;
+    width: 280px;
+  }
+  .gate-input::placeholder { color: var(--dim); }
+  .gate-input:focus { box-shadow: 0 0 15px rgba(255,215,0,0.25); }
+
+  .gate-btn {
+    background: rgba(255,215,0,0.1);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 11px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .gate-btn:hover { background: rgba(255,215,0,0.2); box-shadow: 0 0 15px rgba(255,215,0,0.3); }
+
+  .gate-error { margin-top: 12px; font-size: 0.7rem; color: var(--accent3); letter-spacing: 2px; min-height: 20px; }
+
+  /* ======== CONTROLS ======== */
+  .controls-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 0 16px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .search-wrap { position: relative; flex: 1; min-width: 200px; max-width: 400px; }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--dim); font-size: 0.8rem; }
+
+  .search-input {
+    width: 100%;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    padding: 9px 12px 9px 32px;
+    letter-spacing: 1px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-input:focus { border-color: var(--accent); box-shadow: 0 0 10px rgba(255,215,0,0.15); }
+  .search-input::placeholder { color: var(--dim); }
+
+  .link-count { font-size: 0.7rem; color: var(--dim); letter-spacing: 2px; margin-left: auto; }
+
+  /* ======== GRID ======== */
+  .links-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+    padding: 20px 0;
+    min-height: 200px;
+  }
+
+  .link-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    padding: 16px;
+    position: relative;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    overflow: hidden;
+  }
+  .link-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .link-card:hover { border-color: rgba(255,215,0,0.4); box-shadow: 0 0 20px rgba(255,215,0,0.08); }
+  .link-card:hover::before { opacity: 1; }
+
+  .card-num { font-size: 0.6rem; color: var(--dim); letter-spacing: 2px; margin-bottom: 8px; }
+
+  .card-subsection {
+    display: inline-block;
+    font-size: 0.55rem;
+    letter-spacing: 2px;
+    padding: 2px 8px;
+    margin-bottom: 8px;
+    font-family: 'Orbitron', monospace;
+  }
+  .card-subsection.chrono { background: rgba(255,157,0,0.1); border: 1px solid rgba(255,157,0,0.3); color: #ff9d00; }
+  .card-subsection.perma  { background: rgba(57,255,20,0.08); border: 1px solid rgba(57,255,20,0.25); color: #39ff14; }
+
+  .card-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.3;
+    word-break: break-word;
+  }
+  .card-desc { font-size: 0.7rem; color: var(--dim); margin-bottom: 6px; font-style: italic; }
+  .card-url { font-size: 0.65rem; color: var(--accent); opacity: 0.55; margin-bottom: 12px; word-break: break-all; }
+
+  .launch-btn {
+    background: rgba(255,215,0,0.07);
+    border: 1px solid rgba(255,215,0,0.3);
+    color: var(--accent);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+  }
+  .launch-btn:hover { background: rgba(255,215,0,0.16); box-shadow: 0 0 12px rgba(255,215,0,0.25); }
+
+  /* Empty / no-links */
+  .empty-state { grid-column:1/-1; text-align:center; padding:80px 20px; color:var(--dim); }
+  .empty-icon  { font-size:2rem; margin-bottom:12px; }
+  .empty-text  { font-size:0.75rem; letter-spacing:3px; }
+
+  /* Pagination */
+  .pagination { display:flex; justify-content:center; align-items:center; gap:14px; padding:16px 0; border-top:1px solid var(--border); }
+  .pg-btn {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    padding: 8px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .pg-btn:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+  .pg-btn:disabled { opacity:0.3; cursor:default; }
+  .pg-info { font-size:0.7rem; color:var(--dim); letter-spacing:2px; }
+
+  /* Content area */
+  .content-area { display:none; }
+  .content-area.visible { display:block; }
+
+  /* Status bar */
+  .statusbar {
+    position: fixed;
+    bottom:0; left:0; right:0;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 8px 24px;
+    font-size: 0.65rem;
+    color: var(--dim);
+    letter-spacing: 2px;
+    z-index: 100;
+  }
+  .status-dot {
+    display: inline-block;
+    width:7px; height:7px;
+    border-radius:50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  @media (max-width:600px) {
+    .sector-letter { font-size:2.5rem; }
+    .sector-name   { font-size:1rem; }
+    .sub-tab { padding:8px 14px; font-size:0.65rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======== SECTOR Z AUTH GATE ======== -->
+<div id="sector-z-gate">
+  <div class="zgate-box">
+    <div class="zgate-icon">&#x2B21;</div>
+    <div class="zgate-title">TRADEDROPPER</div>
+    <div class="zgate-sub">// SECTOR-Z // RESTRICTED ACCESS //</div>
+    <input type="password" class="zgate-input" id="z-pw" placeholder="Enter Sector Code" autocomplete="off">
+    <button class="zgate-btn" onclick="checkZAuth()">&#x27A4; ACCESS SECTOR-Z</button>
+    <div class="zgate-err" id="z-err"></div>
+    <div class="zgate-footer">&#x2B21; MAGNUM INDUSTRIES // LINKDROPPER SYSTEM</div>
+  </div>
+</div>
+
+<!-- ======== MAIN SECTOR PAGE ======== -->
+<div class="wrapper" id="main-wrapper">
+
+  <div class="topbar">
+    <div class="logo">LINK<span>DROP</span>PER</div>
+    <div class="sector-badge">&#x2B21; SECTOR-Z // TRADEDROPPER</div>
+    <div class="topbar-right">
+      <button class="logout-btn" onclick="logout()">&#x21AA; EXIT</button>
+    </div>
+  </div>
+
+  <div class="sector-header">
+    <div class="sector-title-row">
+      <div class="sector-letter">Z</div>
+      <div>
+        <div class="sector-name">TRADEDROPPER</div>
+        <div class="sector-meta">HIDDEN SECTOR &nbsp;&#x2B21;&nbsp; <span id="link-count">0 LINKS</span> &nbsp;//&nbsp; SUBSECTIONS: CHRONOCODE &amp; PERMACODE</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-section tabs -->
+  <div class="sub-nav">
+    <button class="sub-tab active" id="tab-chrono" onclick="selectSubSection('chrono')">
+      CHRONOCODE
+      <span class="tab-code" id="tab-chrono-hint">ROTATING ACCESS</span>
+    </button>
+    <button class="sub-tab" id="tab-perma" onclick="selectSubSection('perma')">
+      PERMACODE
+      <span class="tab-code">PERMANENT ACCESS</span>
+    </button>
+  </div>
+
+  <!-- ChronoCode rotating code banner -->
+  <div class="chrono-banner visible" id="chrono-banner">
+    <div class="chrono-label">&#x23F1; CURRENT CHRONOCODE</div>
+    <div class="chrono-code-display" id="chrono-code-display">--------</div>
+    <div class="chrono-timer">ROTATES IN <span id="chrono-countdown">--:--</span></div>
+  </div>
+
+  <!-- PermaCode banner -->
+  <div class="perma-banner" id="perma-banner">
+    <div class="perma-label">&#x221E; PERMACODE</div>
+    <div class="perma-code-display">NoTradeBacks</div>
+  </div>
+
+  <!-- ChronoCode sub-section gate -->
+  <div class="access-gate visible" id="gate-chrono">
+    <div class="gate-icon">&#x23F1;</div>
+    <div class="gate-title">CHRONOCODE REQUIRED</div>
+    <div class="gate-sub">// ENTER THE CURRENT ROTATING ACCESS CODE SHOWN ABOVE //</div>
+    <div class="gate-input-row">
+      <input type="text" class="gate-input" id="chrono-input" placeholder="ENTER CHRONOCODE" autocomplete="off"
+             onkeydown="if(event.key==='Enter') verifySub('chrono')">
+      <button class="gate-btn" onclick="verifySub('chrono')">&#x27A4; ENTER</button>
+    </div>
+    <div class="gate-error" id="chrono-error"></div>
+  </div>
+
+  <!-- PermaCode sub-section gate -->
+  <div class="access-gate" id="gate-perma">
+    <div class="gate-icon">&#x221E;</div>
+    <div class="gate-title">PERMACODE REQUIRED</div>
+    <div class="gate-sub">// ENTER THE PERMANENT ACCESS CODE //</div>
+    <div class="gate-input-row">
+      <input type="password" class="gate-input" id="perma-input" placeholder="ENTER PERMACODE" autocomplete="off"
+             onkeydown="if(event.key==='Enter') verifySub('perma')">
+      <button class="gate-btn" onclick="verifySub('perma')">&#x27A4; ENTER</button>
+    </div>
+    <div class="gate-error" id="perma-error"></div>
+  </div>
+
+  <!-- ChronoCode content -->
+  <div class="content-area" id="content-chrono">
+    <div class="controls-bar">
+      <div class="search-wrap">
+        <span class="search-icon">&#x2315;</span>
+        <input type="text" class="search-input" id="search-chrono" placeholder="SEARCH CHRONOCODE LINKS..."
+               oninput="doSearch('chrono')">
+      </div>
+      <div class="link-count" id="count-chrono">0 LINKS</div>
+    </div>
+    <div class="links-grid" id="grid-chrono"></div>
+    <div class="pagination" id="pagination-chrono"></div>
+  </div>
+
+  <!-- PermaCode content -->
+  <div class="content-area" id="content-perma">
+    <div class="controls-bar">
+      <div class="search-wrap">
+        <span class="search-icon">&#x2315;</span>
+        <input type="text" class="search-input" id="search-perma" placeholder="SEARCH PERMACODE LINKS..."
+               oninput="doSearch('perma')">
+      </div>
+      <div class="link-count" id="count-perma">0 LINKS</div>
+    </div>
+    <div class="links-grid" id="grid-perma"></div>
+    <div class="pagination" id="pagination-perma"></div>
+  </div>
+
+</div><!-- /wrapper -->
+
+<div class="statusbar">
+  <span><span class="status-dot"></span> SECTOR-Z ONLINE</span>
+  <span>&#x2B21; TRADEDROPPER v1.0</span>
+  <span id="status-time"></span>
+  <span style="margin-left:auto" id="link-total"></span>
+</div>
+
+<script>
+// ======== SECTOR Z PASSWORD ========
+const SECTOR_Z_PASSWORD = 'FOOD-or-CA$H';
+
+function checkZAuth() {
+  const pw = document.getElementById('z-pw').value;
+  if (pw === SECTOR_Z_PASSWORD) {
+    sessionStorage.setItem('ld_auth_z', SECTOR_Z_PASSWORD);
+    document.getElementById('sector-z-gate').style.display = 'none';
+    document.getElementById('main-wrapper').classList.add('visible');
+    initApp();
+  } else {
+    const err = document.getElementById('z-err');
+    err.textContent = '// ACCESS DENIED — INVALID CODE //';
+    document.getElementById('z-pw').value = '';
+    setTimeout(() => { err.textContent = ''; }, 3000);
+  }
+}
+
+document.getElementById('z-pw').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') checkZAuth();
+});
+
+// Auto-unlock if already authenticated this session
+if (sessionStorage.getItem('ld_auth_z') === SECTOR_Z_PASSWORD) {
+  document.getElementById('sector-z-gate').style.display = 'none';
+  document.getElementById('main-wrapper').classList.add('visible');
+}
+
+// ======== SECTOR DATA (empty — add links here) ========
+const SECTOR_DATA = {
+  chrono: [],
+  perma:  []
+};
+
+// ======== CHRONO CODES ========
+const CHRONO_CODES     = ['REDWAVE-7','NIGHTFALL-X','PHANTOM-99','ECLIPSE-44','VORTEX-2K',
+                           'COBALT-RUSH','NEON-DRIFT','STATIC-Q8','IRONGATE-5','NOVA-BLITZ',
+                           'GHOST-OP-3','PRISM-LOCK','DELTA-SURGE','CIPHER-11','ROGUE-TIDE',
+                           'FLUX-ZERO','DARKMESH-6','HALO-CODE','STORM-9X','VECTOR-PRIME'];
+const CODE_DURATIONS   = [120,180,240,300,360,420,480,150,270,330,200,250,310,380,420,160,290,350,400,180];
+const TOTAL_CYCLE      = CODE_DURATIONS.reduce((a,b)=>a+b,0);
+
+let currentChronoIdx  = 0;
+let chronoSecondsLeft = 0;
+let chronoUnlocked    = false;
+let permaUnlocked     = false;
+let activeSubSection  = 'chrono';
+
+const PAGE_SIZE = 60;
+let pages    = { chrono:1, perma:1 };
+let filtered = { chrono:[], perma:[] };
+
+// ======== APP INIT ========
+function initApp() {
+  // Restore sub-section auth from session
+  if (sessionStorage.getItem('ld_chrono_unlocked') === '1') chronoUnlocked = true;
+  if (sessionStorage.getItem('ld_perma_unlocked')  === '1') permaUnlocked  = true;
+
+  filtered.chrono = [...SECTOR_DATA.chrono];
+  filtered.perma  = [...SECTOR_DATA.perma];
+
+  const total = SECTOR_DATA.chrono.length + SECTOR_DATA.perma.length;
+  document.getElementById('link-count').textContent = total + ' LINKS';
+  document.getElementById('link-total').textContent = '// ' + total + ' LINKS LOADED //';
+
+  initChronoTimer();
+  selectSubSection('chrono');
+  tick();
+  setInterval(tick, 1000);
+}
+
+// Run init if already authed on page load
+if (sessionStorage.getItem('ld_auth_z') === SECTOR_Z_PASSWORD) {
+  initApp();
+}
+
+// ======== CHRONO TIMER ========
+function initChronoTimer() {
+  const nowSec = Math.floor(Date.now() / 1000);
+  let pos = nowSec % TOTAL_CYCLE;
+  let idx = 0;
+  for (let i = 0; i < CODE_DURATIONS.length; i++) {
+    if (pos < CODE_DURATIONS[i]) { idx = i; chronoSecondsLeft = CODE_DURATIONS[i] - pos; break; }
+    pos -= CODE_DURATIONS[i];
+  }
+  currentChronoIdx = idx;
+  updateChronoDisplay();
+
+  setInterval(() => {
+    chronoSecondsLeft--;
+    if (chronoSecondsLeft <= 0) {
+      currentChronoIdx = (currentChronoIdx + 1) % CHRONO_CODES.length;
+      chronoSecondsLeft = CODE_DURATIONS[currentChronoIdx];
+      // Lock ChronoCode on rotation
+      chronoUnlocked = false;
+      sessionStorage.removeItem('ld_chrono_unlocked');
+      if (activeSubSection === 'chrono') selectSubSection('chrono');
+    }
+    updateChronoDisplay();
+  }, 1000);
+}
+
+function updateChronoDisplay() {
+  const codeEl  = document.getElementById('chrono-code-display');
+  const timerEl = document.getElementById('chrono-countdown');
+  const tabHint = document.getElementById('tab-chrono-hint');
+  if (codeEl)  codeEl.textContent  = CHRONO_CODES[currentChronoIdx];
+  if (timerEl) {
+    const m = Math.floor(chronoSecondsLeft / 60);
+    const s = chronoSecondsLeft % 60;
+    timerEl.textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  }
+  if (tabHint) tabHint.textContent = 'CODE: ' + CHRONO_CODES[currentChronoIdx];
+}
+
+// ======== SUB-SECTION SELECTION ========
+function selectSubSection(sub) {
+  activeSubSection = sub;
+  document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + sub).classList.add('active');
+
+  document.getElementById('chrono-banner').classList.toggle('visible', sub === 'chrono');
+  document.getElementById('perma-banner').classList.toggle('visible',  sub === 'perma');
+
+  const showChrono = sub === 'chrono';
+  document.getElementById('gate-chrono').classList.toggle('visible',    showChrono && !chronoUnlocked);
+  document.getElementById('content-chrono').classList.toggle('visible', showChrono && chronoUnlocked);
+  document.getElementById('gate-perma').classList.toggle('visible',     !showChrono && !permaUnlocked);
+  document.getElementById('content-perma').classList.toggle('visible',  !showChrono && permaUnlocked);
+
+  if (showChrono && chronoUnlocked) renderSub('chrono');
+  if (!showChrono && permaUnlocked) renderSub('perma');
+}
+
+// ======== SUB-SECTION AUTH ========
+function verifySub(sub) {
+  const inputEl = document.getElementById(sub + '-input');
+  const errEl   = document.getElementById(sub + '-error');
+  const entered = inputEl.value.trim();
+
+  const valid = sub === 'chrono'
+    ? entered === CHRONO_CODES[currentChronoIdx]
+    : entered === 'NoTradeBacks';
+
+  if (valid) {
+    if (sub === 'chrono') { chronoUnlocked = true; sessionStorage.setItem('ld_chrono_unlocked','1'); }
+    else                  { permaUnlocked  = true; sessionStorage.setItem('ld_perma_unlocked','1'); }
+    inputEl.value = '';
+    errEl.textContent = '';
+    selectSubSection(sub);
+  } else {
+    errEl.textContent = '// INVALID CODE — ACCESS DENIED //';
+    inputEl.value = '';
+    setTimeout(() => { errEl.textContent = ''; }, 3000);
+  }
+}
+
+// ======== SEARCH ========
+function doSearch(sub) {
+  const q = document.getElementById('search-' + sub).value.toLowerCase().trim();
+  filtered[sub] = q
+    ? SECTOR_DATA[sub].filter(l =>
+        l.title.toLowerCase().includes(q) ||
+        l.url.toLowerCase().includes(q) ||
+        (l.desc && l.desc.toLowerCase().includes(q)))
+    : [...SECTOR_DATA[sub]];
+  pages[sub] = 1;
+  renderSub(sub);
+}
+
+// ======== RENDER ========
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                  .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function renderSub(sub) {
+  const grid   = document.getElementById('grid-' + sub);
+  const pgEl   = document.getElementById('pagination-' + sub);
+  const countEl= document.getElementById('count-' + sub);
+
+  const total      = filtered[sub].length;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  pages[sub] = Math.min(pages[sub], totalPages);
+  const start = (pages[sub] - 1) * PAGE_SIZE;
+  const slice = filtered[sub].slice(start, start + PAGE_SIZE);
+
+  if (countEl) countEl.textContent = total + ' LINKS';
+
+  if (slice.length === 0) {
+    const isEmpty = SECTOR_DATA[sub].length === 0;
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">&#x2B21;</div>
+        <div class="empty-text">${isEmpty ? 'NO LINKS YET — COMING SOON' : 'NO RESULTS FOUND'}</div>
+      </div>`;
+  } else {
+    grid.innerHTML = slice.map((l, i) => {
+      const urlDisplay = l.url.length > 55 ? l.url.slice(0, 52) + '...' : l.url;
+      return `<div class="link-card">
+        <div class="card-num">// LINK-${String(start+i+1).padStart(4,'0')} //</div>
+        <div class="card-subsection ${sub}">${sub==='chrono' ? '&#x23F1; CHRONOCODE' : '&#x221E; PERMACODE'}</div>
+        <div class="card-title">${esc(l.title)}</div>
+        ${l.desc ? `<div class="card-desc">${esc(l.desc)}</div>` : ''}
+        <div class="card-url">${esc(urlDisplay)}</div>
+        <button class="launch-btn" onclick="window.open('${esc(l.url)}','_blank','noopener,noreferrer')">&#x2B21; LAUNCH</button>
+      </div>`;
+    }).join('');
+  }
+
+  if (totalPages <= 1) { pgEl.innerHTML = ''; return; }
+  pgEl.innerHTML = `
+    <button class="pg-btn" onclick="goPage('${sub}',${pages[sub]-1})" ${pages[sub]===1?'disabled':''}>&#x276E; PREV</button>
+    <span class="pg-info">PAGE ${pages[sub]} / ${totalPages}</span>
+    <button class="pg-btn" onclick="goPage('${sub}',${pages[sub]+1})" ${pages[sub]===totalPages?'disabled':''}>NEXT &#x276F;</button>`;
+}
+
+function goPage(sub, p) {
+  pages[sub] = p;
+  renderSub(sub);
+  window.scrollTo(0,0);
+}
+
+function logout() {
+  sessionStorage.removeItem('ld_auth_z');
+  sessionStorage.removeItem('ld_chrono_unlocked');
+  sessionStorage.removeItem('ld_perma_unlocked');
+  window.location.href = 'linkdropper_login.html';
+}
+
+function tick() {
+  const el = document.getElementById('status-time');
+  if (el) el.textContent = new Date().toISOString().replace('T',' ').slice(0,19) + ' UTC';
+}
+</script>
+</body>
+</html>

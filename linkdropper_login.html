@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LINKDROPPER // AUTH</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+
+  :root {
+    --bg: #020608;
+    --panel: #061419;
+    --border: #0ff3;
+    --accent: #00f5ff;
+    --accent2: #ff003c;
+    --accent3: #39ff14;
+    --text: #c8f0f5;
+    --dim: #4a7a85;
+    --glow: 0 0 20px #00f5ff55;
+    --glow-strong: 0 0 40px #00f5ffaa;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,245,255,0.015) 2px, rgba(0,245,255,0.015) 4px);
+    pointer-events: none;
+    z-index: 9999;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: linear-gradient(rgba(0,245,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,245,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(0,245,255,0.3); }
+  @keyframes flicker {
+    0%, 95%, 100% { opacity: 1; }
+    96% { opacity: 0.8; } 97% { opacity: 1; } 98% { opacity: 0.6; } 99% { opacity: 1; }
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes glitch1 { 0%,85%,100%{transform:translate(0);opacity:0} 87%{transform:translate(-3px,0);opacity:.7} 89%{transform:translate(3px,0);opacity:.7} 91%{transform:translate(0);opacity:0} }
+  @keyframes glitch2 { 0%,88%,100%{transform:translate(0);opacity:0} 90%{transform:translate(3px,0);opacity:.7} 92%{transform:translate(-3px,0);opacity:.7} 94%{transform:translate(0);opacity:0} }
+
+  #gate {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+  }
+  .logo-wrap { text-align: center; margin-bottom: 50px; animation: flicker 4s infinite; }
+  .logo-main {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-shadow: 0 0 30px var(--accent), 0 0 60px var(--accent), 0 0 100px #00f5ff44;
+    position: relative;
+  }
+  .logo-main::before {
+    content: 'LINKDROPPER';
+    position: absolute; top: 3px; left: 3px;
+    color: var(--accent2); opacity: 0.3; z-index: -1;
+  }
+  .logo-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem; color: var(--dim);
+    letter-spacing: 0.4em; margin-top: 8px; text-transform: uppercase;
+  }
+  .gate-box {
+    background: linear-gradient(135deg, #061419, #02080c);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--accent);
+    padding: 40px; width: 100%; max-width: 480px;
+    position: relative;
+    box-shadow: var(--glow), inset 0 0 30px rgba(0,245,255,0.03);
+  }
+  .gate-box::before, .gate-box::after {
+    content: ''; position: absolute;
+    width: 12px; height: 12px; border: 2px solid var(--accent);
+  }
+  .gate-box::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+  .gate-box::after  { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+  .gate-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.3em; color: var(--accent);
+    margin-bottom: 30px; display: flex; align-items: center; gap: 10px;
+  }
+  .gate-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .input-group { margin-bottom: 20px; }
+  .input-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem; color: var(--dim);
+    letter-spacing: 0.2em; display: block; margin-bottom: 8px;
+  }
+  .cyber-input {
+    width: 100%; background: #020d10;
+    border: 1px solid #0ff2; border-bottom: 2px solid var(--accent);
+    color: var(--accent); font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem; padding: 12px 16px; outline: none;
+    letter-spacing: 0.1em; transition: all 0.3s;
+  }
+  .cyber-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 15px rgba(0,245,255,0.2);
+    background: #031215;
+  }
+  .cyber-input::placeholder { color: #1a4550; }
+  .cyber-btn {
+    width: 100%; background: transparent;
+    border: 1px solid var(--accent); color: var(--accent);
+    font-family: 'Orbitron', monospace; font-size: 0.85rem; font-weight: 700;
+    letter-spacing: 0.3em; padding: 14px; cursor: pointer;
+    transition: all 0.3s; text-transform: uppercase;
+    position: relative; overflow: hidden; margin-top: 10px;
+  }
+  .cyber-btn::before {
+    content: ''; position: absolute;
+    top: 0; left: -100%; width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0,245,255,0.1), transparent);
+    transition: left 0.5s;
+  }
+  .cyber-btn:hover::before { left: 100%; }
+  .cyber-btn:hover { background: rgba(0,245,255,0.1); box-shadow: var(--glow-strong); }
+  .error-msg {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem; color: var(--accent2);
+    text-align: center; margin-top: 14px;
+    letter-spacing: 0.1em; min-height: 20px;
+  }
+  .access-levels {
+    margin-top: 30px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  .level-chip {
+    text-align: center; padding: 8px;
+    border: 1px solid #0ff1;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.55rem; letter-spacing: 0.1em; color: var(--dim);
+  }
+  .level-chip.gatekeepers { border-color: rgba(255,0,60,0.3); color: rgba(255,0,60,0.6); }
+  .level-chip.controlled { border-color: rgba(0,245,255,0.3); color: rgba(0,245,255,0.6); }
+  .level-chip.tolean { border-color: rgba(57,255,20,0.3); color: rgba(57,255,20,0.6); }
+  .hint-row {
+    margin-top: 20px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.55rem; color: #1a3540;
+    letter-spacing: 0.15em; line-height: 2;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div id="gate">
+  <div class="logo-wrap">
+    <div class="logo-main">LINKDROPPER</div>
+    <div class="logo-sub">// SECURE LINK DISTRIBUTION SYSTEM //</div>
+  </div>
+  <div class="gate-box">
+    <div class="gate-title">&#x2B21; AUTHENTICATION REQUIRED</div>
+    <div class="input-group">
+      <label class="input-label">// SECTOR PASSWORD</label>
+      <input type="password" id="pw" class="cyber-input" placeholder="ENTER PASSWORD" autocomplete="off" autofocus>
+    </div>
+    <button class="cyber-btn" id="auth-btn">&#x2B21; AUTHENTICATE</button>
+    <div class="error-msg" id="err"></div>
+    <div class="access-levels">
+      <div class="level-chip gatekeepers">GATEKEEPERS<br>SECTOR-A</div>
+      <div class="level-chip controlled">CONTROLLED<br>SECTOR-B</div>
+      <div class="level-chip tolean">TO-LEAK<br>SECTOR-C</div>
+    </div>
+  </div>
+</div>
+<script>
+  const ROUTES = {
+    'jettoby':         'linkdropper_controlled.html',
+    'cacklerock':      'linkdropper_gatekeepers.html',
+    'locked':          'linkdropper_tolean.html',
+    'linkdropper2026': 'linkdropper_admin.html',
+    'FOOD-or-CA$H':    'linkdropper_tradedropper.html',
+    'G0D-L1NK':        'godlinks.html'
+  };
+
+  function tryAuth() {
+    const pw = document.getElementById('pw').value.trim();
+    const err = document.getElementById('err');
+    if (!pw) { err.textContent = '&#x2B21; ENTER A PASSWORD TO CONTINUE.'; return; }
+    const dest = ROUTES[pw];
+    if (dest) {
+      if (pw === 'FOOD-or-CA$H') {
+        sessionStorage.setItem('ld_auth_z', pw);
+      } else {
+        sessionStorage.setItem('ld_auth', pw);
+      }
+      window.location.href = dest;
+    } else {
+      err.textContent = '&#x2B21; ACCESS DENIED. INVALID CREDENTIALS.';
+      shake();
+    }
+  }
+
+  function shake() {
+    const box = document.querySelector('.gate-box');
+    box.style.transition = 'transform 0.07s';
+    const moves = [-10, 10, -7, 7, -4, 4, 0];
+    moves.forEach((x, i) => setTimeout(() => { box.style.transform = `translateX(${x}px)`; }, i * 70));
+  }
+
+  document.getElementById('auth-btn').addEventListener('click', tryAuth);
+  document.getElementById('pw').addEventListener('keydown', e => { if (e.key === 'Enter') tryAuth(); });
+</script>
+</body>
+</html>

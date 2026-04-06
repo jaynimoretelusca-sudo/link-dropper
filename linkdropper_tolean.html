@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LINKDROPPER // TO-LEAK</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+
+  :root {
+    --bg: #020608;
+    --panel: #061419;
+    --border: #0ff3;
+    --accent: #00f5ff;
+    --accent2: #ff003c;
+    --accent3: #39ff14;
+    --text: #c8f0f5;
+    --dim: #4a7a85;
+    --glow: 0 0 20px #00f5ff55;
+    --glow-strong: 0 0 40px #00f5ffaa;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,245,255,0.015) 2px, rgba(0,245,255,0.015) 4px);
+    pointer-events: none;
+    z-index: 9999;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: linear-gradient(rgba(0,245,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,245,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(0,245,255,0.3); }
+  @keyframes flicker {
+    0%, 95%, 100% { opacity: 1; }
+    96% { opacity: 0.8; } 97% { opacity: 1; } 98% { opacity: 0.6; } 99% { opacity: 1; }
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes glitch1 { 0%,85%,100%{transform:translate(0);opacity:0} 87%{transform:translate(-3px,0);opacity:.7} 89%{transform:translate(3px,0);opacity:.7} 91%{transform:translate(0);opacity:0} }
+  @keyframes glitch2 { 0%,88%,100%{transform:translate(0);opacity:0} 90%{transform:translate(3px,0);opacity:.7} 92%{transform:translate(-3px,0);opacity:.7} 94%{transform:translate(0);opacity:0} }
+
+  .app { display: flex; flex-direction: column; min-height: 100vh; position: relative; z-index: 1; }
+
+  /* NAV */
+  .topnav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 28px; height: 58px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(2,6,8,0.97);
+    backdrop-filter: blur(10px);
+    position: sticky; top: 0; z-index: 100;
+    flex-shrink: 0;
+  }
+  .nav-logo {
+    font-family: 'Orbitron', monospace; font-weight: 900;
+    font-size: 1.1rem; color: var(--accent);
+    letter-spacing: 0.2em; text-shadow: 0 0 15px var(--accent);
+  }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem; letter-spacing: 0.15em;
+    padding: 4px 12px; border: 1px solid #39ff14;
+    color: #39ff14; box-shadow: 0 0 10px rgba(57,255,20,0.3);
+  }
+  .logout-btn {
+    font-family: 'Share Tech Mono', monospace; font-size: 0.6rem;
+    letter-spacing: 0.15em; color: var(--dim);
+    background: none; border: 1px solid #0ff1;
+    padding: 4px 12px; cursor: pointer; transition: all 0.3s;
+  }
+  .logout-btn:hover { color: var(--accent2); border-color: var(--accent2); }
+
+  /* BODY */
+  .app-body { display: flex; flex: 1; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 210px; flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    background: rgba(4,13,16,0.85);
+    padding: 24px 0; 
+    position: sticky; top: 58px;
+    height: calc(100vh - 58px);
+    overflow-y: auto;
+  }
+  .sidebar-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.55rem; letter-spacing: 0.3em; color: var(--dim);
+    padding: 0 16px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sidebar-label::after { content: ''; flex: 1; height: 1px; background: #0ff1; }
+  .nav-btn {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; padding: 10px 16px;
+    background: none; border: none; border-left: 2px solid transparent;
+    color: var(--dim); font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9rem; font-weight: 600;
+    letter-spacing: 0.1em; cursor: pointer;
+    text-align: left; transition: all 0.2s; text-transform: uppercase;
+  }
+  .nav-btn:hover { color: var(--text); background: rgba(0,245,255,0.03); }
+  .nav-btn.active { color: #39ff14; border-left-color: #39ff14; background: rgba(57,255,20,0.1); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .controlled-dot { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+  .gatekeepers-dot { background: var(--accent2); box-shadow: 0 0 6px var(--accent2); }
+  .tolean-dot { background: var(--accent3); box-shadow: 0 0 6px var(--accent3); }
+  .count-chip {
+    margin-left: auto; font-family: 'Share Tech Mono', monospace;
+    font-size: 0.55rem; padding: 2px 6px; background: #0ff1; color: var(--dim);
+  }
+
+  /* SEARCH */
+  .search-wrap {
+    padding: 20px 16px 8px;
+  }
+  .search-input {
+    width: 100%; background: #020d10;
+    border: 1px solid #0ff2; border-bottom: 2px solid #39ff14;
+    color: var(--text); font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem; padding: 8px 12px; outline: none;
+    letter-spacing: 0.05em; transition: all 0.3s;
+  }
+  .search-input:focus { border-color: #39ff14; box-shadow: 0 0 10px rgba(57,255,20,0.3); }
+  .search-input::placeholder { color: #1a4550; }
+
+  /* CONTENT */
+  .content { flex: 1; padding: 32px 36px; overflow-y: auto; }
+  .page-header {
+    margin-bottom: 32px; 
+    display: flex; align-items: flex-end; justify-content: space-between;
+    border-bottom: 1px solid var(--border); padding-bottom: 18px;
+  }
+  .page-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 900;
+    color: #39ff14; text-shadow: 0 0 20px rgba(57,255,20,0.3);
+    text-transform: uppercase; letter-spacing: 0.15em;
+  }
+  .page-meta {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem; color: var(--dim); letter-spacing: 0.2em; margin-top: 4px;
+  }
+  .page-count {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem; color: #39ff14; letter-spacing: 0.2em;
+  }
+
+  /* GRID */
+  .links-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .link-card {
+    background: linear-gradient(135deg, #031503 0%, #020a0e 100%);
+    border: 1px solid #0ff1; border-top: 2px solid #39ff14;
+    padding: 18px; position: relative;
+    transition: all 0.25s; overflow: hidden;
+    animation: fadeIn 0.3s ease forwards;
+  }
+  .link-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(135deg, rgba(57,255,20,0.1) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.25s; pointer-events: none;
+  }
+  .link-card:hover { border-color: rgba(57,255,20,0.4); box-shadow: 0 0 22px rgba(57,255,20,0.3); transform: translateY(-2px); }
+  .link-card:hover::before { opacity: 1; }
+
+  /* Sector-colored cards for admin */
+  .link-card.sector-controlled { border-top-color: var(--accent); }
+  .link-card.sector-gatekeepers { border-top-color: var(--accent2); }
+  .link-card.sector-tolean { border-top-color: var(--accent3); }
+
+  .card-num {
+    font-family: 'Share Tech Mono', monospace; font-size: 0.5rem;
+    color: var(--dim); letter-spacing: 0.2em; margin-bottom: 8px;
+  }
+  .card-title {
+    font-family: 'Orbitron', monospace; font-size: 0.85rem; font-weight: 700;
+    color: var(--text); letter-spacing: 0.04em; margin-bottom: 6px;
+    word-break: break-word; line-height: 1.3;
+  }
+  .card-desc {
+    font-size: 0.78rem; color: var(--dim); line-height: 1.5;
+    margin-bottom: 12px; font-style: italic;
+    min-height: 0;
+  }
+  .card-url {
+    font-family: 'Share Tech Mono', monospace; font-size: 0.55rem;
+    color: var(--dim); word-break: break-all; margin-bottom: 14px;
+    padding: 5px 8px; background: rgba(0,0,0,0.4);
+    border-left: 2px solid #0ff2; display: block;
+  }
+  .launch-btn {
+    width: 100%; font-family: 'Orbitron', monospace;
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 0.2em;
+    padding: 10px; background: none;
+    border: 1px solid #39ff14; color: #39ff14;
+    cursor: pointer; transition: all 0.25s; text-transform: uppercase;
+  }
+  .launch-btn:hover { background: #39ff14; color: var(--bg); box-shadow: 0 0 18px rgba(57,255,20,0.3); }
+
+  /* Sector-specific launch buttons for admin */
+  .link-card.sector-controlled .launch-btn { border-color: var(--accent); color: var(--accent); }
+  .link-card.sector-controlled .launch-btn:hover { background: var(--accent); color: var(--bg); }
+  .link-card.sector-gatekeepers .launch-btn { border-color: var(--accent2); color: var(--accent2); }
+  .link-card.sector-gatekeepers .launch-btn:hover { background: var(--accent2); color: var(--bg); }
+  .link-card.sector-tolean .launch-btn { border-color: var(--accent3); color: var(--accent3); }
+  .link-card.sector-tolean .launch-btn:hover { background: var(--accent3); color: var(--bg); }
+
+  /* Empty */
+  .empty-state {
+    grid-column: 1/-1; text-align: center; padding: 80px 20px; color: var(--dim);
+  }
+  .empty-icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.2; }
+  .empty-text { font-family: 'Share Tech Mono', monospace; font-size: 0.7rem; letter-spacing: 0.2em; }
+
+  /* Status bar */
+  .statusbar {
+    display: flex; align-items: center; gap: 20px;
+    padding: 7px 28px; border-top: 1px solid var(--border);
+    background: rgba(2,6,8,0.98);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.5rem; color: var(--dim); letter-spacing: 0.15em;
+    flex-shrink: 0;
+  }
+  .status-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent3); animation: blink 2s infinite; display: inline-block; margin-right: 5px; }
+
+  /* Pagination */
+  .pagination {
+    display: flex; align-items: center; gap: 10px;
+    justify-content: center; margin-top: 32px; padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-family: 'Share Tech Mono', monospace; font-size: 0.6rem;
+  }
+  .pg-btn {
+    background: none; border: 1px solid #0ff2; color: var(--dim);
+    font-family: 'Share Tech Mono', monospace; font-size: 0.6rem;
+    letter-spacing: 0.1em; padding: 6px 14px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .pg-btn:hover { border-color: #39ff14; color: #39ff14; }
+  .pg-btn:disabled { opacity: 0.2; cursor: default; }
+  .pg-info { color: var(--dim); letter-spacing: 0.15em; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- TOP NAV -->
+  <nav class="topnav">
+    <div class="nav-logo">&#x2B21; LINKDROPPER</div>
+    <div class="nav-right">
+      <div class="badge">SECTOR-C: TO-LEAK</div>
+      <button class="logout-btn" onclick="logout()">&#x23FB; LOGOUT</button>
+    </div>
+  </nav>
+
+  <div class="app-body">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-label">SECTORS</div>
+
+      <button class="nav-btn active">&#x2B21; TO-LEAK</button>
+
+      <div class="search-wrap">
+        <input type="text" class="search-input" id="search" placeholder="SEARCH LINKS..." oninput="doSearch(this.value)">
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="content">
+      <div class="page-header">
+        <div>
+          <div class="page-title" id="main-title">TO-LEAK</div>
+          <div class="page-meta">// SECTOR-C //</div>
+        </div>
+        <div class="page-count" id="link-count"></div>
+      </div>
+      <div class="links-grid" id="grid"></div>
+      <div class="pagination" id="pagination"></div>
+    </main>
+  </div>
+
+  <div class="statusbar">
+    <span><span class="status-dot"></span> SYSTEM ONLINE</span>
+    <span>&#x2B21; LINKDROPPER v3.0</span>
+    <span id="status-time"></span>
+    <span style="margin-left:auto" id="link-total"></span>
+  </div>
+</div>
+
+<script>
+  // ---- AUTH GUARD ----
+  const validKeys = ['locked'];
+  const stored = sessionStorage.getItem('ld_auth');
+  if (!stored || !validKeys.includes(stored)) {
+    window.location.href = 'linkdropper_login.html';
+  }
+
+  // ---- DATA ----
+  
+  const SECTOR_DATA = { tolean: [{"title": "TikTok Clock", "url": "https://tiktokclock.hotelconsuladoinn.com/onboarding/", "desc": ""},{"title": "Packa House", "url": "https://packahouse.imaginechristmaslightshow.com/onboarding/", "desc": ""},{"title": "Its OK Bro", "url": "https://itsokbro.smiledentalcareva.com/onboarding/", "desc": ""},{"title": "Hickory Tree", "url": "https://hickorytree.dinprima.ro/onboarding/", "desc": ""},{"title": "Nickelodiano", "url": "https://nickelodiano.astraprod.ro/onboarding/", "desc": ""},{"title": "Capgod Nolie", "url": "https://capgodnolie.bamdevpokhrel.com.np/onboarding/", "desc": ""},{"title": "Pictures National", "url": "https://pictures.national-birdshow.com/onboarding/", "desc": ""},{"title": "Shop Odoo", "url": "https://shop.odoobooks.com/onboarding/", "desc": ""},{"title": "Cantlie Museum", "url": "https://cantlie.museumaboutnothing.com.ar/onboarding/", "desc": ""},{"title": "Contact Incodes", "url": "https://contact.incodesltda.cl/onboarding/", "desc": ""},{"title": "Pickle Dog", "url": "https://pickledog.lifestylethailand.com/onboarding/", "desc": ""},{"title": "Choppa Type", "url": "https://choppatypesh.fahnle.com.ar/onboarding/", "desc": ""},{"title": "Buried Port", "url": "https://buried.port0.org/", "desc": ""},{"title": "Bannanas 416", "url": "https://bannanas.416group.org/", "desc": ""},{"title": "Eat Shlongs", "url": "https://ieatshlongsforbreakfast.mendozaski.com/onboarding", "desc": ""},{"title": "Six Seven Life", "url": "https://sixsevenismylife.currykarim.com/onboarding/", "desc": ""},{"title": "Noi Am Not", "url": "https://noiamnot.areyouafraidof.me/onboarding/", "desc": ""},{"title": "Shop Boba", "url": "https://shop.boba.org/onboarding/", "desc": ""},{"title": "Minuteman Math", "url": "https://minuteman.mathitech.eu/onboarding/", "desc": ""},{"title": "Bible GMK", "url": "https://bible.gmkproperties.cl/onboarding/", "desc": ""},{"title": "Learning Edu", "url": "https://learningedu.theworkpc.com/", "desc": ""},{"title": "6th Grade Math", "url": "https://6thgrademathsite.rinet.ai/", "desc": ""},{"title": "Vbhsievybhie Sabong", "url": "https://vbhsievybhie.sabongbisaya.net/", "desc": ""},{"title": "Wubhydaiw Euforia", "url": "https://wubhydaiw.euforiacs.com/", "desc": ""},{"title": "Hottmasm Server", "url": "https://hottmasm.servernux.com/", "desc": ""},{"title": "Math Tips Fragment", "url": "https://mathtips.fragmentary.info/", "desc": ""},{"title": "Ice Cream - Vanilla", "url": "https://vanillaicecream.nationalit.ru/", "desc": ""},{"title": "Phew Subhas", "url": "https://phew.subhaschaudhary.com.np/", "desc": ""},{"title": "Neal Fun Educational", "url": "https://neal-fun-educational.b-cdn.net/", "desc": ""},{"title": "Ice Cream - Chocolate", "url": "https://chocolateicecream.nationalit.ru/", "desc": ""},{"title": "Rift - Matrix 4", "url": "https://riftedaway.matrixfitnessparts.com/", "desc": ""},{"title": "Rift - Matrix 3", "url": "https://rifting.matrixfitnessparts.com/", "desc": ""},{"title": "Rift - Matrix 1", "url": "https://rift.matrixfitnessparts.com/", "desc": ""},{"title": "Rift - Matrix 2", "url": "https://rifted.matrixfitnessparts.com/", "desc": ""},{"title": "Rift - Matrix 5", "url": "https://riftingaway.matrixfitnessparts.com/", "desc": ""},{"title": "Ice Cream - Mint", "url": "https://minticecream.nationalit.ru/", "desc": ""},{"title": "The Brutalist - Official Trailer", "url": "https://youtu.be/qdHnFmTqs4w?si=p9CJnvC5Yzlqrmxz", "desc": ""},{"title": "Film Courage: How To Write A Scene", "url": "https://youtu.be/IvYLJfQZVNI?si=m4XtN2A3xfqL9Lza", "desc": ""},{"title": "SpongeBob Production Music - Happy Sponge Chase Vibes", "url": "https://youtu.be/ltYq7Jf-x5Q?si=iAMxvRf1e5aRKF6E", "desc": ""},{"title": "Mark Kermode Reviews The Brutalist", "url": "https://youtu.be/o3Qt85KQ6oM?si=u9dfBfhfmUEPCJ4I", "desc": ""},{"title": "Info Hotel Sunrise Grand", "url": "https://info.hotelsunrisegrand.com", "desc": ""},{"title": "Fulcrum Theatre Inc", "url": "https://fulcrumtheatreinc.com", "desc": ""},{"title": "Job World CC", "url": "https://jobworld.cc", "desc": ""},{"title": "Native American History", "url": "https://nativeamericanhistory.netlify.app/", "desc": ""},{"title": "Big Money CC", "url": "https://bigmoney.cc", "desc": ""},{"title": "Homework Help CC", "url": "https://homeworkhelp.cc", "desc": ""},{"title": "Info Videnom", "url": "https://info.videnom.com", "desc": ""},{"title": "Earth Science CC", "url": "https://earthscience.cc", "desc": ""},{"title": "NA YaCulture", "url": "https://na.yaculture.org/", "desc": ""},{"title": "Business School CC", "url": "https://businessschool.cc", "desc": ""},{"title": "Music Boiso", "url": "https://music.boiso.ar/", "desc": ""},{"title": "Science News CC", "url": "https://sciencenews.cc", "desc": ""},{"title": "Info Shop1Stop Online", "url": "https://info.shop1stoponline.com", "desc": ""},{"title": "About El Osornino", "url": "https://about.elosornino.cl/", "desc": ""},{"title": "Source Graph", "url": "https://sourcegraph.com/cody", "desc": "Idgaf atp"},{"title": "Chemistry Audio Rhyno", "url": "https://chemistry.audio.rhyno-audio.net/", "desc": ""},{"title": "Februrary Seedlandia", "url": "https://februrary.seedlandia.ru/", "desc": ""},{"title": "Lorem Group Onlidigital", "url": "https://loremgroup.onlidigital.com/", "desc": ""},{"title": "Emis KF Homework", "url": "https://emis-kf-homework.echofx.com/", "desc": ""},{"title": "CSC Wrestling Camps", "url": "http://cscwrestlingcamps.com/", "desc": ""},{"title": "Piliger Pleger", "url": "https://piliger.pleger.cl/", "desc": ""},{"title": "Froggy Music Backup", "url": "https://froggymusicbackup.hndifhidalgo.gob.mx/", "desc": ""},{"title": "Dont Touch My-NS", "url": "https://donttouch.my-ns.com/", "desc": ""},{"title": "Test123 Ohecc", "url": "https://test123.ohecc.org/", "desc": ""},{"title": "VCSA Meadcrown DogeUB", "url": "https://vcsa.meadcrown.com/", "desc": ""},{"title": "Maps Hndif Hidalgo", "url": "https://maps.hndifhidalgo.gob.mx/", "desc": ""},{"title": "Iverano Itof Names Now", "url": "https://iveranoitofnamesnow.extraquintanaroo.com/", "desc": ""},{"title": "Clever Issues Logging In", "url": "https://clever.issuesloggingin.hndifhidalgo.gob.mx/", "desc": ""},{"title": "Magic Math Onlidigital", "url": "https://magicmath.onlidigital.com/", "desc": ""},{"title": "Sound DJ Alex Beats", "url": "https://sound.djalexbeats.co.uk/", "desc": ""},{"title": "Sleepy Emis Homework", "url": "https://sleepy-emis-homework.echofx.com/", "desc": ""},{"title": "Subhas CodeHS Work", "url": "https://subhascodehswork.subhaschaudhary.com.np/", "desc": ""},{"title": "HCPSS Instructure", "url": "https://hcpss.instructure.com.extraquintanaroo.com/", "desc": ""},{"title": "Ruben Gatekeep Pleassee", "url": "https://ruben-gatekeep-pleassee.seedlandia.ru/", "desc": ""},{"title": "Study Hall Hndif", "url": "https://studyhall.hndifhidalgo.gob.mx/", "desc": ""},{"title": "Lightspeed Really Bad Rhyno", "url": "http://lightspeedreallybad.cool.rhyno-audio.net/", "desc": ""},{"title": "Computer Gryk", "url": "https://computer.gryk.de/", "desc": ""},{"title": "Bankcard Riesgo", "url": "https://bankcard.riesgocrediticio.com/", "desc": ""},{"title": "Gatekeep This Please", "url": "https://gatekeep-this-please-t.seedlandia.ru/", "desc": ""},{"title": "Free Poxely Yay My-NS", "url": "https://freepoxelyay.my-ns.com/", "desc": ""},{"title": "Education Hndif", "url": "https://education.hndifhidalgo.gob.mx/", "desc": ""},{"title": "Harvey Oaks Baptist", "url": "https://harveyoaksbaptist.org/", "desc": ""},{"title": "Nop Echofx", "url": "https://nop.echofx.com/", "desc": ""},{"title": "Lightspeed Bunss Rhyno", "url": "http://lightspeedbunss.rhyno-audio.net/", "desc": ""},{"title": "Math Stuff Interlux", "url": "https://mathstuff.interluxvs.com/", "desc": ""},{"title": "High School Calculus My-NS", "url": "https://highschoolcalculus.my-ns.com/", "desc": ""},{"title": "Turbo Algebra Quizz", "url": "https://turbo-algebra-quizz.subhaschaudhary.com.np/", "desc": ""},{"title": "Curious George Tomashirsch", "url": "https://curiousgeorge.tomashirsch.cl/", "desc": ""},{"title": "Springs Ready Winter Springs", "url": "https://springs.readywintersprings.org/onboarding/", "desc": "Galaxy V6"},{"title": "Landia Seedlandia", "url": "https://landia.seedlandia.ru/onboarding/", "desc": "Galaxy V6"},{"title": "Dictionary Seedlandia", "url": "https://dictionary.seedlandia.ru/", "desc": "DayDreamX"},{"title": "Bubbles Red Redbubbles", "url": "https://bubbles-red.redbubbles.org.my/onboarding/", "desc": "Galaxy V6"},{"title": "Redbubbles Redbubbles", "url": "https://redbubbles.redbubbles.org.my/onboarding/", "desc": "Galaxy V6"},{"title": "Spring Ready Winter Springs", "url": "https://spring.readywintersprings.org/onboarding/", "desc": "Galaxy V6"},{"title": "Water Ready Winter Springs", "url": "https://water.readywintersprings.org/onboarding/", "desc": "Galaxy V6"},{"title": "Carrot Garden HK", "url": "https://carrot.garden-hk.com/onboarding/", "desc": "Galaxy V6"},{"title": "Garden Garden HK", "url": "https://garden.garden-hk.com/onboarding/", "desc": "Galaxy V6"},{"title": "Net Netstorage", "url": "https://net.netstorage.at/onboarding/", "desc": "Galaxy V6"},{"title": "RU Seed Seedlandia", "url": "https://ru.seed.seedlandia.ru/onboarding/", "desc": "Galaxy V6"},{"title": "Lets Hope This Work", "url": "https://lets-hope-this-work-t.seedlandia.ru/", "desc": "Astra"},{"title": "Lets Hope This Works", "url": "https://lets-hope-this-works-t.seedlandia.ru/", "desc": "Astra"},{"title": "Red Bubbles Redbubbles", "url": "https://red-bubbles.redbubbles.org.my/onboarding/", "desc": "Galaxy V6"},{"title": "Easy Tutor My-NS", "url": "https://easytutor.my-ns.com/", "desc": "Astra"},{"title": "Co ZA Netstorage", "url": "https://co.za.netstorage.at/onboarding/", "desc": "Galaxy V6"},{"title": "Adamjesse2shifty Netoteka", "url": "https://adamjesse2shifty.netoteka.ru/onboarding/", "desc": "Galaxy V6"},{"title": "Education Riesgo", "url": "https://education.riesgocrediticio.com/", "desc": "Astra"},{"title": "Simple Calc My-NS", "url": "https://simplecalc.my-ns.com/", "desc": "Astra"},{"title": "Hence Thakurai Arman", "url": "https://hence.thakuraiarman.com.np/onboarding/", "desc": "Galaxy V6"},{"title": "Seed Shop Seedlandia", "url": "https://seed.shop.seedlandia.ru/onboarding/", "desc": "Galaxy V6"},{"title": "CDN Lax1 Static Ciko", "url": "https://cdn-lax1.static.ciko.ch/", "desc": "Astra"},{"title": "Ready Ready Winter Springs", "url": "https://ready.readywintersprings.org/onboarding/", "desc": "Galaxy V6"},{"title": "At Netstorage", "url": "https://at.netstorage.at/onboarding/", "desc": "Galaxy V6"},{"title": "VCSA Onlidigital", "url": "https://vcsa.onlidigital.com/", "desc": "Ghost"},{"title": "Seed RU Seedlandia", "url": "https://seed.ru.seedlandia.ru/onboarding/", "desc": "Galaxy V6"},{"title": "Red Redbubbles", "url": "https://red.redbubbles.org.my/onboarding/", "desc": "Galaxy V6"},{"title": "Edu Riesgo", "url": "https://edu.riesgocrediticio.com/", "desc": "Astra"},{"title": "Super Learning My-NS", "url": "https://superlearning.my-ns.com/", "desc": "Totally Science"},{"title": "O Onlidigital", "url": "https://o.onlidigital.com/", "desc": "Glint"},{"title": "Berries Garden HK", "url": "https://berries.garden-hk.com/onboarding/", "desc": "Galaxy V6"},{"title": "Drivers Echofx", "url": "https://drivers.echofx.com/", "desc": "Zane Games"},{"title": "VC-SA Meadcrown", "url": "https://vc-sa.meadcrown.com/", "desc": "Ghost"},{"title": "Storage Netstorage", "url": "https://storage.netstorage.at/onboarding/", "desc": "Galaxy V6"},{"title": "Tomato Garden HK", "url": "https://tomato.garden-hk.com/onboarding/", "desc": "Galaxy V6"},{"title": "Ducky Xmax Seedlandia", "url": "https://ducky-xmax.seedlandia.ru/", "desc": "DuckMath"},{"title": "Phew Subhas Chaudhary", "url": "https://phew.subhaschaudhary.com.np/onboarding/", "desc": "Galaxy V6"},{"title": "Dirt Garden HK", "url": "https://dirt.garden-hk.com/onboarding/", "desc": "Galaxy V6"},{"title": "Netstorage Netstorage", "url": "https://netstorage.netstorage.at/onboarding/", "desc": "Galaxy V6"},{"title": "Seeds Seedlandia", "url": "https://seeds.seedlandia.ru/onboarding/", "desc": "Galaxy V6"},{"title": "Bubbles Redbubbles", "url": "https://bubbles.redbubbles.org.my/onboarding/", "desc": "Galaxy V6"},{"title": "Org Ready Winter Springs", "url": "https://org.readywintersprings.org/onboarding/", "desc": "Galaxy V6"},{"title": "F Groogle Analytics", "url": "https://f.groogle-analytics.com", "desc": ""},{"title": "Ujk Ploteando", "url": "https://ujk.ploteando.com", "desc": ""},{"title": "D Groogle Analytics", "url": "https://d.groogle-analytics.com", "desc": ""},{"title": "B Groogle Analytics", "url": "https://b.groogle-analytics.com", "desc": ""},{"title": "C Groogle Analytics", "url": "https://c.groogle-analytics.com", "desc": ""},{"title": "A Groogle Analytics", "url": "https://a.groogle-analytics.com", "desc": ""},{"title": "Redu Ploteando", "url": "https://redu.ploteando.com", "desc": ""},{"title": "Hjke Martinwguy", "url": "https://hjke.martinwguy.net", "desc": ""},{"title": "Hjk Edujose", "url": "https://hjk.edujose.org", "desc": ""},{"title": "Nbf Edujose", "url": "https://nbf.edujose.org", "desc": ""},{"title": "Var Edujose", "url": "https://var.edujose.org", "desc": ""},{"title": "A Ploteando", "url": "https://a.ploteando.com", "desc": ""},{"title": "Uic Martinwguy", "url": "https://uic.martinwguy.net", "desc": ""},{"title": "B Ploteando", "url": "https://b.ploteando.com", "desc": ""},{"title": "Ixk Ploteando", "url": "https://ixk.ploteando.com", "desc": ""},{"title": "Wik Edujose", "url": "https://wik.edujose.org", "desc": ""},{"title": "Oujk Edujose", "url": "https://oujk.edujose.org", "desc": ""},{"title": "Ophd Martinwguy", "url": "https://ophd.martinwguy.net", "desc": ""},{"title": "Retrh Martinwguy", "url": "https://retrh.martinwguy.net", "desc": ""},{"title": "Mhj Martinwguy", "url": "https://mhj.martinwguy.net", "desc": ""},{"title": "15-204-147-42 Traefik", "url": "https://15-204-147-42.traefik.me/", "desc": "FortiGuard"},{"title": "Update Wildcard Radio FM", "url": "https://update.wildcard.as.void.radio.fm/", "desc": ""},{"title": "AU Gram Idkkilo", "url": "https://www.au.gram.idkkilo.accesscam.org/", "desc": ""},{"title": "Fjd 2hinformatika HU", "url": "https://fjd.2hinformatika.hu/", "desc": ""},{"title": "EN Khawktu BG Geek", "url": "https://www.en.khawktu.bg.geek.nz/", "desc": ""},{"title": "CDN Deez NZ", "url": "https://cdn.deez.nz/", "desc": ""},{"title": "Atn Warga AI", "url": "https://atn.warga.ai/", "desc": ""},{"title": "Jlcegxmr Void Radio", "url": "https://www.jlcegxmr.void.radio.am/", "desc": ""},{"title": "Gvv Creatyc", "url": "https://gvv.creatyc.com/", "desc": ""},{"title": "We Love Player Nation", "url": "https://weloveplayernation.ovieags.gob.mx/", "desc": "FortiGuard"},{"title": "Wildcard JJ Basketball", "url": "https://wildcard.jjbasketball.void.radio.am/", "desc": ""},{"title": "Yga Warga AI", "url": "https://yga.warga.ai/", "desc": ""},{"title": "Adidas BG Geek", "url": "https://adidas.com.bg.geek.nz/", "desc": ""},{"title": "Cvolid Plesk", "url": "https://www.www.cvolid.15-204-209-18.plesk.page/", "desc": ""},{"title": "Mez Deez NZ", "url": "https://mez.deez.nz/", "desc": ""},{"title": "Mzi Jakarta ST", "url": "https://mzi.jakarta.st/", "desc": ""},{"title": "Lrs Frogies Arcade", "url": "https://lrs.frogiesarcade.com/", "desc": ""},{"title": "Player Nation Wanhui", "url": "https://playernation.wanhuiarchitect.com/", "desc": "FortiGuard"},{"title": "Jew Quality Electronics", "url": "https://jewjewjewjewishjew.quality-electronics.com/", "desc": "FortiGuard"},{"title": "Global Zone Renaissance", "url": "https://www.wwwwww.global-zone1000000000000000000000000000000000000000000000.renaissance-go.de.com/", "desc": ""},{"title": "Yvx Deez NZ", "url": "https://yvx.deez.nz/", "desc": ""},{"title": "Update Jovid Plesk", "url": "https://update.www.jovid.15-204-209-18.plesk.page/", "desc": ""},{"title": "Wtj 2hinformatika HU", "url": "https://wtj.2hinformatika.hu/", "desc": ""},{"title": "Zteprlmu BG Geek", "url": "https://www.www.zteprlmu.bg.geek.nz/", "desc": ""},{"title": "Rdx Deez NZ", "url": "https://rdx.deez.nz/", "desc": ""},{"title": "Rce Frogies Arcade", "url": "https://rce.frogiesarcade.com/", "desc": ""},{"title": "We Vpid Plesk", "url": "https://www.we.vpid.15-204-209-18.plesk.page/", "desc": ""},{"title": "Update Itxlfdev Chickenalert", "url": "https://update.www.itxlfdev.chickenalert.camdvr.org/", "desc": ""},{"title": "Mobymax EDU Bad MN", "url": "https://mobymax.edu.bad.mn/", "desc": ""},{"title": "Vcsa Void Apertura", "url": "https://vcsa.void.apertura.com/", "desc": "FortiGuard"},{"title": "Qey Deez NZ", "url": "https://qey.deez.nz/", "desc": ""},{"title": "Ktu Warga AI", "url": "https://ktu.warga.ai/", "desc": ""},{"title": "Math Test Cheating", "url": "https://mathtestcheating.pv.fundacioncidea.org.ar/", "desc": ""},{"title": "Vsf Jakarta ST", "url": "https://vsf.jakarta.st/", "desc": ""},{"title": "Xag Creatyc", "url": "https://xag.creatyc.com/", "desc": ""},{"title": "Itxlfdev Chickenalert", "url": "https://www.itxlfdev.chickenalert.camdvr.org/", "desc": ""},{"title": "Doctorge Fastly", "url": "https://doctorge.global.ssl.fastly.net/", "desc": ""},{"title": "Drge Fastly", "url": "https://drge.global.ssl.fastly.net/", "desc": ""},{"title": "Drgelaoshi Fastly", "url": "https://drgelaoshi.global.ssl.fastly.net/", "desc": ""},{"title": "Doctor Gelao Shi", "url": "https://doctor-gelao-shi.global.ssl.fastly.net/", "desc": ""},{"title": "Doctor Ge Lao Shi", "url": "https://doctor-ge-lao-shi.global.ssl.fastly.net/", "desc": ""},{"title": "Doctorge Laoshi", "url": "https://doctorge-laoshi.global.ssl.fastly.net/", "desc": ""},{"title": "Doctor Ge Laoshi", "url": "https://doctor-ge-laoshi.global.ssl.fastly.net/", "desc": ""},{"title": "Doctor Gelaoshi", "url": "https://doctor-gelaoshi.global.ssl.fastly.net/", "desc": ""},{"title": "Dr Ge Fastly", "url": "https://dr-ge.global.ssl.fastly.net/", "desc": ""},{"title": "Dr Gelao Shi", "url": "https://dr-gelao-shi.global.ssl.fastly.net/", "desc": ""},{"title": "Doctorgelao Shi", "url": "https://doctorgelao-shi.global.ssl.fastly.net/", "desc": ""},{"title": "Dr Ge Lao Shi", "url": "https://dr-ge-lao-shi.global.ssl.fastly.net/", "desc": ""},{"title": "Drgelao Shi", "url": "https://drgelao-shi.global.ssl.fastly.net/", "desc": ""},{"title": "Dr Ge Laoshi", "url": "https://dr-ge-laoshi.global.ssl.fastly.net/", "desc": ""},{"title": "Dr Gelaoshi", "url": "https://dr-gelaoshi.global.ssl.fastly.net/", "desc": ""},{"title": "D4kiiihr Ploteando", "url": "http://d4kiiihr.ploteando.com/", "desc": ""},{"title": "Aq6ndb89 Ploteando", "url": "http://aq6ndb89.ploteando.com/", "desc": ""},{"title": "5ztbtxdd Ploteando", "url": "http://5ztbtxdd.ploteando.com/", "desc": ""},{"title": "Stsx78b6 Ploteando", "url": "http://stsx78b6.ploteando.com/", "desc": ""},{"title": "Ngjk9xti Ploteando", "url": "http://ngjk9xti.ploteando.com/", "desc": ""},{"title": "Y4ltzuyc Ploteando", "url": "http://y4ltzuyc.ploteando.com/", "desc": ""},{"title": "Uprnjujv Ploteando", "url": "http://uprnjujv.ploteando.com/", "desc": ""},{"title": "Aj45xgoo Ploteando", "url": "http://aj45xgoo.ploteando.com/", "desc": ""},{"title": "8w1cbpsu Ploteando", "url": "http://8w1cbpsu.ploteando.com/", "desc": ""},{"title": "H1p848o8 ACG", "url": "http://h1p848o8.acgcotton.com/", "desc": ""},{"title": "Li6kdarf ACG", "url": "http://li6kdarf.acgcotton.com/", "desc": ""},{"title": "8v4rlxnn ACG", "url": "http://8v4rlxnn.acgcotton.com/", "desc": ""},{"title": "Bjto3f1l ACG", "url": "http://bjto3f1l.acgcotton.com/", "desc": ""},{"title": "Q7zdgi1i ACG", "url": "http://q7zdgi1i.acgcotton.com/", "desc": ""}] };
+  const CURRENT_SECTOR = 'tolean';
+
+
+  const PAGE_SIZE = 60;
+  let currentPage = 1;
+  let filteredLinks = [];
+  let allLinks = [];
+  let activeSector = CURRENT_SECTOR;
+
+  // Flatten data
+  function buildAllLinks() {
+    const result = [];
+    if (CURRENT_SECTOR === 'all') {
+      ['controlled','gatekeepers','tolean'].forEach(s => {
+        SECTOR_DATA[s].forEach((l, i) => result.push({...l, sector: s, idx: result.length + 1}));
+      });
+    } else {
+      SECTOR_DATA[CURRENT_SECTOR].forEach((l, i) => result.push({...l, sector: CURRENT_SECTOR, idx: i + 1}));
+    }
+    return result;
+  }
+
+  function filterBySector(links, sector) {
+    if (sector === 'all') return links;
+    return links.filter(l => l.sector === sector);
+  }
+
+  function doSearch(q) {
+    const query = q.toLowerCase().trim();
+    let base = filterBySector(allLinks, activeSector);
+    if (query) {
+      filteredLinks = base.filter(l =>
+        l.title.toLowerCase().includes(query) ||
+        l.url.toLowerCase().includes(query) ||
+        (l.desc && l.desc.toLowerCase().includes(query))
+      );
+    } else {
+      filteredLinks = base;
+    }
+    currentPage = 1;
+    render();
+  }
+
+  function filterSector(sector) {
+    activeSector = sector;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    const btns = document.querySelectorAll('.nav-btn');
+    // Match by onclick attribute or position
+    btns.forEach(b => {
+      const oc = b.getAttribute('onclick') || '';
+      if (sector === 'all' && oc.includes("'all'")) b.classList.add('active');
+      else if (oc.includes("'" + sector + "'")) b.classList.add('active');
+      else if (!oc && sector === CURRENT_SECTOR) b.classList.add('active');
+    });
+    doSearch(document.getElementById('search').value);
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  function render() {
+    const grid = document.getElementById('grid');
+    const total = filteredLinks.length;
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    currentPage = Math.min(currentPage, totalPages);
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const slice = filteredLinks.slice(start, start + PAGE_SIZE);
+
+    document.getElementById('link-count').textContent = total + ' LINKS';
+    document.getElementById('link-total').textContent = '// ' + total + ' LINKS LOADED //';
+
+    if (slice.length === 0) {
+      grid.innerHTML = '<div class="empty-state"><div class="empty-icon">&#x25C8;</div><div class="empty-text">NO LINKS FOUND</div></div>';
+    } else {
+      grid.innerHTML = slice.map((l, i) => {
+        const sectorClass = CURRENT_SECTOR === 'all' ? 'sector-' + l.sector : '';
+        const urlDisplay = l.url.length > 60 ? l.url.slice(0, 57) + '...' : l.url;
+        return `<div class="link-card ${sectorClass}">
+          <div class="card-num">// LINK-${String(l.idx).padStart(4,'0')} //</div>
+          <div class="card-title">${esc(l.title)}</div>
+          ${l.desc ? `<div class="card-desc">${esc(l.desc)}</div>` : ''}
+          <div class="card-url">${esc(urlDisplay)}</div>
+          <button class="launch-btn" onclick="window.open('${esc(l.url)}','_blank','noopener,noreferrer')">&#x2B21; LAUNCH</button>
+        </div>`;
+      }).join('');
+    }
+
+    // Pagination
+    const pg = document.getElementById('pagination');
+    if (totalPages <= 1) { pg.innerHTML = ''; return; }
+    pg.innerHTML = `
+      <button class="pg-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>&#x276E; PREV</button>
+      <span class="pg-info">PAGE ${currentPage} / ${totalPages}</span>
+      <button class="pg-btn" onclick="goPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''}>NEXT &#x276F;</button>
+    `;
+  }
+
+  function goPage(p) {
+    currentPage = p;
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function logout() {
+    sessionStorage.removeItem('ld_auth');
+    window.location.href = 'linkdropper_login.html';
+  }
+
+  // Clock
+  function tick() {
+    const t = new Date().toISOString().replace('T',' ').slice(0,19) + ' UTC';
+    const el = document.getElementById('status-time');
+    if (el) el.textContent = t;
+  }
+  tick(); setInterval(tick, 1000);
+
+  // Init
+  allLinks = buildAllLinks();
+  filteredLinks = filterBySector(allLinks, activeSector);
+  render();
+</script>
+</body>
+</html>
